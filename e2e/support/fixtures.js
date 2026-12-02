@@ -3,12 +3,19 @@ const { test: base, expect } = require('@playwright/test');
 
 const test = base.extend({
     page: async ({ page }, use) => {
-        // La UI local conserva Bootstrap. Imágenes y otros recursos de terceros son ajenos a la prueba.
+        // Usamos las mismas versiones de Bootstrap sin depender del CDN durante la prueba.
         await page.route(/^https:\/\//, route => {
             const url = new URL(route.request().url());
-            return url.hostname === 'cdn.jsdelivr.net' && url.pathname.startsWith('/npm/bootstrap@')
-                ? route.continue()
-                : route.abort();
+            const recurso = url.hostname === 'cdn.jsdelivr.net' &&
+                url.pathname.match(/^\/npm\/bootstrap@(5\.3\.[38])\/dist\/(css\/bootstrap\.min\.css|js\/bootstrap\.bundle\.min\.js)$/);
+            if (!recurso) return route.abort();
+
+            const [, version, archivo] = recurso;
+            const paquete = 'bootstrap-' + version.replaceAll('.', '-');
+            return route.fulfill({
+                path: require.resolve(paquete + '/dist/' + archivo),
+                headers: { 'access-control-allow-origin': '*' }
+            });
         });
         await use(page);
     },

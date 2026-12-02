@@ -8,6 +8,8 @@
     "report": "playwright show-report"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2"
+    "@playwright/test": "1.65.2",
+    "bootstrap-5-3-3": "npm:bootstrap@5.3.3",
+    "bootstrap-5-3-8": "npm:bootstrap@5.3.8"
   }
 }

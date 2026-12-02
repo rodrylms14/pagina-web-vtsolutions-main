@@ -9,12 +9,14 @@ process.env.GUI_E2E_DB ||= 'vt_gui_e2e_' + randomUUID().replaceAll('-', '');
 
 module.exports = defineConfig({
     testDir: './tests',
-    workers: 2,
+    workers: 1,
     forbidOnly: Boolean(process.env.CI),
     reporter: [['list'], ['html', { open: 'never' }], ['json', { outputFile: 'test-results/resultados.json' }]],
     globalSetup: './support/setup.js',
     use: {
         baseURL,
+        // La velocidad se cambia únicamente cuando se prepara una demostración.
+        launchOptions: { slowMo: Number(process.env.DEMO_SLOW_MO_MS || 0) },
         screenshot: 'only-on-failure',
         trace: 'retain-on-failure'
     },
