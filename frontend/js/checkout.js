@@ -1,62 +1,50 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const btnConfirmar = document.getElementById('btnConfirmarCompra');
+    const { consultar, usuario, leerCarrito, guardarCarrito, precio, total } = tienda;
+    const confirmar = document.getElementById('btnConfirmarCompra');
+    const estado = document.getElementById('checkout-estado');
+    const resumen = document.getElementById('checkout-resumen');
+    const importe = document.getElementById('checkout-total');
+    const comprador = usuario();
 
-    if (!btnConfirmar) return;
+    if (!comprador) {
+        estado.textContent = 'Debes iniciar sesión para confirmar tu pedido';
+        document.getElementById('checkout-login').hidden = false;
+        return;
+    }
 
-    btnConfirmar.addEventListener('click', async () => {
-        const usuario = JSON.parse(localStorage.getItem('usuario'));
-        const carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+    const productos = leerCarrito();
+    if (!productos.length) {
+        estado.textContent = 'El carrito está vacío';
+        return;
+    }
 
-        if (!usuario) {
-            alert('Debes iniciar sesión');
-            window.location.href = 'Login.html';
-            return;
-        }
+    importe.textContent = precio(total(productos));
+    resumen.hidden = confirmar.hidden = false;
 
-        if (carrito.length === 0) {
-            alert('El carrito está vacío');
-            return;
-        }
-
-        const userId = usuario.id || usuario._id;
-
-        if (!userId) {
-            alert('No se encontró el id del usuario');
-            return;
-        }
-
-        const payload = {
-            user: userId,
-            products: carrito.map(item => ({
-                product: item.id,
-                quantity: item.quantity
-            })),
-            total: carrito.reduce((acc, item) => acc + (item.price * item.quantity), 0)
-        };
-
+    confirmar.addEventListener('click', async () => {
+        confirmar.disabled = true;
+        estado.textContent = 'Confirmando pedido…';
         try {
-            const respuesta = await fetch('http://localhost:4000/api/orders', {
+            const orden = await consultar('/orders', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(payload)
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    user: comprador.id,
+                    products: productos.map(item => ({ product: item.id, quantity: item.quantity })),
+                    total: total(productos)
+                })
             });
 
-            const data = await respuesta.json();
-
-            if (!respuesta.ok) {
-                alert(data.message || 'No se pudo crear la orden');
-                return;
-            }
-
-            alert('Orden creada correctamente');
-            localStorage.removeItem('carrito');
-            window.location.href = 'catalogo.html';
-
+            // Solo se vacía el carrito después de que el servidor guarda la orden.
+            guardarCarrito([]);
+            document.getElementById('numero-orden').textContent = orden._id;
+            importe.textContent = precio(orden.total);
+            document.getElementById('checkout-orden').hidden = false;
+            confirmar.hidden = true;
+            estado.textContent = 'Pedido registrado correctamente';
         } catch (error) {
-            console.error('Error al crear orden:', error);
-            alert('No se pudo conectar con el servidor');
+            estado.textContent = error.status ? error.message : 'No se pudo confirmar el pedido con el servidor';
+            confirmar.disabled = false;
         }
     });
 });

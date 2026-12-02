@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const path = require('node:path');
 
 const testRoutes = require('./routes/testRoutes');
 const authRoutes = require('./routes/authRoutes');
@@ -21,6 +22,7 @@ app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/external', externalRoutes);
 app.use('/api/categories', categoryRoutes);
-
+// El navegador y la API comparten origen, independientemente del puerto.
+app.use(express.static(path.join(__dirname, '../../frontend')));
 
 module.exports = app;

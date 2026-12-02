@@ -23,7 +23,12 @@ const createOrder = async (req, res) => {
       });
     }
 
+    let totalEnCentavos = 0;
     for (const item of products) {
+      const quantity = item.quantity ?? 1;
+      if (!Number.isSafeInteger(quantity) || quantity < 1) {
+        return res.status(400).json({ ok: false, message: 'La cantidad debe ser un entero positivo' });
+      }
       const productExists = await Product.findById(item.product);
 
       if (!productExists) {
@@ -32,12 +37,14 @@ const createOrder = async (req, res) => {
           message: `Producto no encontrado: ${item.product}`
         });
       }
+      // El monto del pedido se calcula con los precios vigentes de MongoDB.
+      totalEnCentavos += Math.round(productExists.price * 100) * quantity;
     }
 
     const newOrder = new Order({
       user,
       products,
-      total,
+      total: totalEnCentavos / 100,
       status: status || 'pendiente'
     });
 
@@ -181,4 +188,3 @@ module.exports = {
   updateOrder,
   deleteOrder
 };
- 

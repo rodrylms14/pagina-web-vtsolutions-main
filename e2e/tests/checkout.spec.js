@@ -1,0 +1,83 @@
+const { randomUUID } = require('node:crypto');
+const { test, expect } = require('../support/fixtures');
+const { conectar, mongoose } = require('../support/database');
+const Order = require('../../backend/src/models/Order');
+const User = require('../../backend/src/models/User');
+const DetallePage = require('../pages/DetallePage');
+const CarritoPage = require('../pages/CarritoPage');
+const CheckoutPage = require('../pages/CheckoutPage');
+const LoginPage = require('../pages/LoginPage');
+const RegistroPage = require('../pages/RegistroPage');
+const { productos: [, auriculares] } = require('../data/tienda.json');
+
+test('El visitante llega al checkout y recibe la indicación de iniciar sesión', async ({ page }) => {
+    const detalle = new DetallePage(page);
+    const carrito = new CarritoPage(page);
+    const checkout = new CheckoutPage(page);
+    await detalle.abrir(auriculares._id);
+    await detalle.agregarUnidades(1);
+    await detalle.irAlCarrito();
+    await carrito.checkout.click();
+
+    await expect(checkout.estado).toHaveText('Debes iniciar sesión para confirmar tu pedido');
+    await expect(checkout.confirmar).toBeHidden();
+    await checkout.login.click();
+    await expect(page).toHaveURL(/\/Login\.html$/);
+});
+
+test('El usuario autenticado no puede confirmar un carrito vacío', async ({ page, comprador }) => {
+    const login = new LoginPage(page);
+    const checkout = new CheckoutPage(page);
+    expect(await login.iniciarSesion(comprador)).toBe('Inicio de sesión correcto');
+    await expect(page).toHaveURL(/\/catalogo\.html$/);
+    await checkout.abrir();
+
+    await expect(checkout.estado).toHaveText('El carrito está vacío');
+    await expect(checkout.confirmar).toBeHidden();
+});
+
+test('Registra al comprador, confirma el pedido, persiste la orden y vacía el carrito', async ({ page }, testInfo) => {
+    const comprador = { name: 'Comprador E2E', email: randomUUID() + '@demo.test', password: 'SoloPrueba123' };
+    const registro = new RegistroPage(page);
+    const login = new LoginPage(page);
+    const detalle = new DetallePage(page);
+    const carrito = new CarritoPage(page);
+    const checkout = new CheckoutPage(page);
+
+    await detalle.abrir(auriculares._id);
+    await detalle.agregarUnidades(2);
+    await registro.abrirDesdeLogin();
+    await expect(page).toHaveURL(/\/Registro\.html$/);
+    expect(await registro.registrarUsuario(comprador)).toBe('Usuario registrado correctamente');
+    await expect(page).toHaveURL(/\/Login\.html$/);
+    expect(await login.iniciarSesion(comprador)).toBe('Inicio de sesión correcto');
+    await expect(page).toHaveURL(/\/catalogo\.html$/);
+    await page.getByRole('link', { name: 'Carrito', exact: true }).click();
+    await expect(carrito.fila(auriculares.name)).toBeVisible();
+    await carrito.checkout.click();
+    await expect(checkout.total).toHaveText('$79.90');
+    await checkout.confirmar.click();
+
+    await expect(checkout.estado).toHaveText('Pedido registrado correctamente');
+    await expect(checkout.orden).toHaveText(/^[a-f0-9]{24}$/);
+    await expect(checkout.total).toHaveText('$79.90');
+    await testInfo.attach('pedido-confirmado', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
+
+    // Además de la confirmación visible, comprobamos la orden escrita en la base temporal.
+    await conectar();
+    try {
+        const orden = await Order.findById(await checkout.orden.innerText()).lean();
+        const usuario = await User.findOne({ email: comprador.email }).select('_id').lean();
+        expect(orden.user.toString()).toBe(usuario._id.toString());
+        expect(orden.total).toBe(79.90);
+        expect(orden.status).toBe('pendiente');
+        expect(orden.products).toHaveLength(1);
+        expect(orden.products[0].product.toString()).toBe(auriculares._id);
+        expect(orden.products[0].quantity).toBe(2);
+    } finally {
+        await mongoose.disconnect();
+    }
+
+    await checkout.volverAlCarrito();
+    await expect(carrito.estado).toHaveText('Tu carrito está vacío');
+});

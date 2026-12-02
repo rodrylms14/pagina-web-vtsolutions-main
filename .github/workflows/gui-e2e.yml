@@ -1,0 +1,62 @@
+name: VT Solutions - GUI E2E
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - 'backend/**'
+      - 'e2e/**'
+      - '.github/workflows/gui-e2e.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gui-e2e:
+    name: Playwright y MongoDB
+    # Misma imagen de runner usada por el proyecto para MongoDB 8.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    services:
+      mongodb:
+        image: mongo:8.0
+        ports:
+          - '27017:27017'
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 })'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            e2e/package-lock.json
+      - name: Instalar dependencias del backend
+        run: npm ci --prefix backend
+      - name: Instalar dependencias de Playwright
+        working-directory: e2e
+        run: npm ci
+      - name: Instalar Chromium
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+      - name: Ejecutar pruebas de navegador
+        working-directory: e2e
+        env:
+          TEST_MONGODB_SERVER: mongodb://127.0.0.1:27017
+        run: npm test
+      - name: Guardar reporte y capturas
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reporte-gui-e2e
+          path: |
+            e2e/playwright-report/
+            e2e/test-results/

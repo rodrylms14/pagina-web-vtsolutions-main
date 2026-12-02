@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         try {
-            const respuesta = await fetch('http://localhost:4000/api/auth/login', {
+            const respuesta = await fetch('/api/auth/login', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-            localStorage.setItem('usuario', JSON.stringify(data.data));
+            tienda.iniciarSesion(data.data);
             alert('Inicio de sesión correcto');
             window.location.href = 'catalogo.html';
 
