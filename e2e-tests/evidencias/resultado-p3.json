@@ -1,0 +1,47 @@
+{
+  "environment": {
+    "startedAt": "2026-12-02T05:32:44.012Z",
+    "dbName": "vt_e2e_test_8bf17aed46674e1e93584427119b89a9",
+    "databaseRemoved": true,
+    "exitCode": 0,
+    "finishedAt": "2026-12-02T05:33:01.310Z"
+  },
+  "stats": {
+    "startTime": "2026-12-02T05:32:46.785Z",
+    "duration": 14355.25,
+    "expected": 5,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "cases": [
+    {
+      "name": "P3-E2E-01 Agregar producto y navegar al carrito",
+      "status": "passed",
+      "durationMs": 6010
+    },
+    {
+      "name": "P3-E2E-02 Cambiar cantidad y recalcular subtotal y total",
+      "status": "passed",
+      "durationMs": 1521
+    },
+    {
+      "name": "P3-E2E-03 Eliminar producto y persistir carrito vacío",
+      "status": "passed",
+      "durationMs": 1853
+    },
+    {
+      "name": "P3-E2E-04 Conservar producto y cantidad al recargar",
+      "status": "passed",
+      "durationMs": 1544
+    },
+    {
+      "name": "P3-E2E-05 Rechazar cantidades cero, negativas y decimales",
+      "status": "passed",
+      "durationMs": 1797
+    }
+  ],
+  "baseRevision": "2081248dc701c6c29a2fe8475af3d8d3d3a62842",
+  "remoteMainReviewed": "2081248",
+  "scope": "Contribución E2E P3 sobre main 2081248; cinco casos y conexiones de interfaz"
+}

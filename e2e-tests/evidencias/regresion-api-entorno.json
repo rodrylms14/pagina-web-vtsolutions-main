@@ -1,0 +1,20 @@
+{
+  "startedAt": "2026-12-02T05:33:12.716Z",
+  "dbName": "vt_solutions_entrega_test_2b28e2eb524a4b44b0878f34628b89c7",
+  "port": 4001,
+  "node": "v26.13.0",
+  "mongoose": "9.4.1",
+  "sourceRevision": "2081248dc701c6c29a2fe8475af3d8d3d3a62842",
+  "controlledFailure": false,
+  "exitCode": 0,
+  "signal": null,
+  "beforeDrop": {
+    "users": 11,
+    "products": 0,
+    "carts": 0,
+    "orders": 0,
+    "categories": 0
+  },
+  "databaseRemoved": true,
+  "finishedAt": "2026-12-02T05:33:19.056Z"
+}

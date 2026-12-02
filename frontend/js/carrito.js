@@ -1,101 +1,79 @@
-document.addEventListener('DOMContentLoaded', async function () {
-  const tbody    = document.getElementById('cart-tbody');
-  const summary  = document.getElementById('cart-summary');
-  const countEl  = document.getElementById('cart-count');
-  const totalEl  = document.getElementById('cart-total');
-  const checkBtn = document.getElementById('checkout-btn');
-
-  const userId = Auth.userId();
-  if (!userId) {
-    tbody.innerHTML = '<tr><td colspan="4" class="text-center py-3">Debes <a href="Login.html">iniciar sesión</a> para ver tu carrito.</td></tr>';
+document.addEventListener("DOMContentLoaded", async () => {
+  const tbody = document.getElementById("cart-tbody"),
+    message = document.getElementById("cart-message"),
+    user = Store.user();
+  if (!user) {
+    tbody.innerHTML =
+      '<tr><td colspan="4">Debes <a href="Login.html">iniciar sesión</a> para ver tu carrito.</td></tr>';
     return;
   }
-
-  async function loadCart() {
-    tbody.innerHTML = '<tr><td colspan="4" class="text-center"><div class="spinner-border spinner-border-sm text-primary"></div></td></tr>';
+  const id = user.id || user._id;
+  let busy = false;
+  async function load() {
+    const cart = await Store.cart(id);
+    Store.sync(cart);
+    const items = cart?.products || [];
+    tbody.innerHTML =
+      items
+        .map(
+          ({ product: p, quantity: q }) =>
+            `<tr data-product="${p._id}"><td><span>${Store.escape(p.name)}</span> <button type="button" data-remove="${p._id}">Eliminar</button></td><td><input aria-label="Cantidad de ${Store.escape(p.name)}" type="number" min="1" step="1" value="${q}" data-quantity="${p._id}"></td><td>$${Number(p.price).toFixed(2)}</td><td data-subtotal>$${(p.price * q).toFixed(2)}</td></tr>`,
+        )
+        .join("") || '<tr><td colspan="4">Tu carrito está vacío.</td></tr>';
+    document.getElementById("cart-count").textContent =
+      `${items.length} artículo${items.length === 1 ? "" : "s"}`;
+    document.getElementById("cart-total").textContent =
+      "$" +
+      items.reduce((s, i) => s + i.product.price * i.quantity, 0).toFixed(2);
+    document.getElementById("cart-summary").innerHTML = items
+      .map(
+        (i) =>
+          `<li class="list-group-item">${Store.escape(i.product.name)}: $${(i.product.price * i.quantity).toFixed(2)}</li>`,
+      )
+      .join("");
+    const checkout = document.getElementById("checkout-btn");
+    checkout.classList.toggle("disabled", !items.length);
+    checkout.setAttribute("aria-disabled", String(!items.length));
+  }
+  async function mutate(route, options) {
+    if (busy) return;
+    busy = true;
     try {
-      const cart = await apiFetch(`/cart/${userId}`);
-      renderCart(cart);
-    } catch (err) {
-      tbody.innerHTML = `<tr><td colspan="4" class="text-center text-danger">${err.message}</td></tr>`;
+      await Store.request(route, options);
+      await load();
+      message.textContent = "Carrito actualizado correctamente";
+    } catch (e) {
+      message.textContent = e.message;
+    } finally {
+      busy = false;
     }
   }
-
-  function renderCart(cart) {
-    const items = cart.products || [];
-    if (!items.length) {
-      tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">Tu carrito está vacío.</td></tr>';
-      if (countEl) countEl.textContent = '0 artículos';
-      if (totalEl) totalEl.textContent = '$0.00';
-      if (checkBtn) checkBtn.classList.add('disabled');
-      renderSummary([]);
+  tbody.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-remove]");
+    if (b) mutate(`/cart/${id}/item/${b.dataset.remove}`, { method: "DELETE" });
+  });
+  tbody.addEventListener("change", async (e) => {
+    const input = e.target.closest("[data-quantity]");
+    if (!input) return;
+    const quantity = Number(input.value);
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      message.textContent =
+        "La cantidad debe ser un número entero mayor o igual a 1";
+      try {
+        await load();
+      } catch (e) {
+        message.textContent = e.message;
+      }
       return;
     }
-
-    tbody.innerHTML = items.map(item => {
-      const p   = item.product;
-      const sub = (p.price * item.quantity).toFixed(2);
-      return `
-        <tr>
-          <td>
-            <div class="d-flex gap-3 align-items-center">
-              <img src="${p.image || `https://picsum.photos/seed/${p._id}/60/60`}"
-                   width="50" height="50" style="object-fit:cover;border-radius:8px;"
-                   onerror="this.src='https://picsum.photos/seed/${p._id}/60/60'">
-              <div>
-                <div class="fw-semibold">${p.name}</div>
-                <button onclick="removeItem('${p._id}')">Eliminar</button>
-              </div>
-            </div>
-          </td>
-          <td class="text-center">
-            <input type="number" class="form-control form-control-sm text-center qty-input"
-                   value="${item.quantity}" min="1" style="width:70px;margin:auto;"
-                   data-pid="${p._id}" onchange="updateQty('${p._id}', this.value)">
-          </td>
-          <td class="text-end">$${parseFloat(p.price).toFixed(2)}</td>
-          <td class="text-end fw-semibold">$${sub}</td>
-        </tr>`;
-    }).join('');
-
-    const total = items.reduce((s, i) => s + i.product.price * i.quantity, 0);
-    if (countEl) countEl.textContent = `${items.length} artículo${items.length !== 1 ? 's' : ''}`;
-    if (totalEl) totalEl.textContent = `$${total.toFixed(2)}`;
-    if (checkBtn) checkBtn.classList.remove('disabled');
-    renderSummary(items);
+    await mutate(`/cart/${id}/item/${input.dataset.quantity}`, {
+      method: "PUT",
+      body: JSON.stringify({ quantity }),
+    });
+  });
+  try {
+    await load();
+  } catch (e) {
+    message.textContent = e.message;
   }
-
-  function renderSummary(items) {
-    if (!summary) return;
-    const rows = items.map(i =>
-      `<li class="list-group-item d-flex justify-content-between px-0">
-        <span class="text-body-secondary">${i.product.name}</span>
-        <span>$${(i.product.price * i.quantity).toFixed(2)}</span>
-      </li>`).join('');
-    const total = items.reduce((s, i) => s + i.product.price * i.quantity, 0);
-    summary.innerHTML = `
-      ${rows}
-      <li class="list-group-item d-flex justify-content-between px-0 fw-semibold">
-        <span>Total</span><span>$${total.toFixed(2)}</span>
-      </li>`;
-  }
-
-  window.removeItem = async function (productId) {
-    try {
-      await apiFetch(`/cart/${userId}/item/${productId}`, { method: 'DELETE' });
-      loadCart();
-    } catch (err) { alert(err.message); }
-  };
-
-  window.updateQty = async function (productId, quantity) {
-    try {
-      await apiFetch(`/cart/${userId}/item/${productId}`, {
-        method: 'PUT',
-        body: JSON.stringify({ quantity: parseInt(quantity) })
-      });
-      loadCart();
-    } catch (err) { alert(err.message); }
-  };
-
-  await loadCart();
 });
