@@ -1,0 +1,14 @@
+{
+  "name": "vt-solutions-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node scripts/run.js",
+    "test:headed": "node scripts/run.js --headed",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "mongodb-memory-server": "^10.0.0"
+  }
+}

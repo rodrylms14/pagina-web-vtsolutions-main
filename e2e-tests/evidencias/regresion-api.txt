@@ -1,0 +1,9 @@
+Inicio 2026-12-02T05:33:12.716Z; revisión 2081248dc701c6c29a2fe8475af3d8d3d3a62842; API local 4001.
+
+Test Suites: 4 passed, 4 total
+Tests:       30 passed, 30 total
+Snapshots:   0 total
+Time:        3.629 s
+Ran all test suites.
+Test results written to: evidencias\entrega30\regresion-e2e-p3-pr.json
+Limpieza comprobada: base temporal eliminada.
