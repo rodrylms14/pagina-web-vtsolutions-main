@@ -1,0 +1,30 @@
+VT Solutions | Verificación local de la integración GUI E2E
+Inicio de la corrida: 2026-12-03T03:21:46.610Z
+Entorno: Windows / Node.js v22.17.0 / Chromium / MongoDB temporal
+
+Catálogo, visitante y checkout: 15 aprobadas, 0 fallidas
+  - Rechaza agregar 0 unidades
+  - Rechaza agregar 16 unidades
+  - Conserva el producto y total del carrito después de recargar
+  - Acumula unidades del mismo producto en una fila
+  - Eliminar un producto conserva el otro y actualiza el total
+  - Muestra el detalle de Laptop Atlas
+  - Muestra el detalle de Auriculares Brisa
+  - Muestra el detalle de Altavoz Nube
+  - Filtra el catálogo por ATLAS
+  - Filtra el catálogo por Audio
+  - Muestra un mensaje al buscar sin resultados
+  - Un producto inexistente no tiene opción de compra
+  - El visitante llega al checkout y recibe la indicación de iniciar sesión
+  - El usuario autenticado no puede confirmar un carrito vacío
+  - Registra al comprador, confirma el pedido, persiste la orden y vacía el carrito
+
+Carrito autenticado: 5 aprobadas, 0 fallidas
+  - P3-E2E-01 Agregar producto y navegar al carrito
+  - P3-E2E-02 Cambiar cantidad y recalcular subtotal y total
+  - P3-E2E-03 Eliminar producto y persistir carrito vacío
+  - P3-E2E-04 Conservar producto y cantidad al recargar
+  - P3-E2E-05 Rechazar cantidades cero, negativas y decimales
+
+API: 30 aprobadas, 0 fallidas
+Limpieza de bases temporales comprobada en las tres suites.

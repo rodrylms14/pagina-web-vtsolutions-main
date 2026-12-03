@@ -24,7 +24,7 @@
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item"><a class="nav-link active" href="catalogo.html">Servicios & Productos</a></li>
                     <li class="nav-item"><a class="nav-link active" href="carrito.html">Carrito</a></li>
-                    <li class="nav-item"><a class="nav-link active" href="login.html">Cerrar Sesion</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="Login.html" data-cerrar-sesion>Cerrar Sesión</a></li>
                 </ul>
             </div>
         </div>
@@ -33,19 +33,13 @@
     <!-- CONTENIDO PRINCIPAL -->
     <main class="container my-5">
         <h1 class="text-center mb-4">Nuestros Productos</h1>
-
-        <!-- Barra de búsqueda -->
-        <div class="row justify-content-center mb-4">
-            <div class="col-6 col-md-8">
-                <div class="input-group">
-                    <input type="text" class="form-control" placeholder="Buscar producto..." aria-label="Buscar">
-                    <button class="btn btn-primary" type="button">Buscar</button>
-                </div>
-            </div>
-        </div>
-
-<p id="catalog-message" role="status" aria-live="polite"></p><div id="productosContainer" class="row g-4"></div>
-</main>
+        <form id="buscar-productos" class="input-group mb-4">
+            <input type="search" id="buscar" class="form-control" placeholder="Buscar producto..." aria-label="Buscar producto">
+            <button class="btn btn-primary" type="submit">Buscar</button>
+        </form>
+        <p id="catalogo-estado" role="status">Cargando productos…</p>
+        <div id="productosContainer" class="row g-4"></div>
+    </main>
 
     <!-- FOOTER -->
     <footer class="mt-5">
@@ -79,5 +73,7 @@
 
       <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-<script src="js/store-api.js"></script><script src="js/catalogo.js"></script></body>
+<script src="js/tienda.js"></script>
+<script src="js/catalogo.js"></script>
+</body>
 </html>

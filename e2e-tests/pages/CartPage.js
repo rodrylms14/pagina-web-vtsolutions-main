@@ -2,8 +2,8 @@ class CartPage {
   constructor(page) {
     this.page = page;
     this.total = page.locator("#cart-total");
-    this.message = page.locator("#cart-message");
-    this.empty = page.getByText("Tu carrito está vacío.", { exact: true });
+    this.message = page.locator("#carrito-estado");
+    this.empty = page.getByText("Tu carrito está vacío", { exact: true });
     this.checkout = page.locator("#checkout-btn");
   }
   row(name) {

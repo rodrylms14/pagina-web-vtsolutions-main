@@ -1,0 +1,39 @@
+{
+  "categorias": ["Cómputo", "Audio"],
+  "productos": [
+    {
+      "_id": "700000000000000000000001",
+      "name": "Laptop Atlas",
+      "description": "Computadora portátil de 14 pulgadas",
+      "price": 699.99,
+      "importeVisible": "$699.99",
+      "image": "/img/producto01.jpg",
+      "categoria": "Cómputo"
+    },
+    {
+      "_id": "700000000000000000000002",
+      "name": "Auriculares Brisa",
+      "description": "Auriculares inalámbricos con micrófono",
+      "price": 39.95,
+      "importeVisible": "$39.95",
+      "image": "/img/producto03.jpg",
+      "categoria": "Audio"
+    },
+    {
+      "_id": "700000000000000000000003",
+      "name": "Altavoz Nube",
+      "description": "Altavoz portátil para interiores",
+      "price": 25.5,
+      "importeVisible": "$25.50",
+      "image": "/img/producto04.jpg",
+      "categoria": "Audio"
+    }
+  ],
+  "busquedas": [
+    { "criterio": "  ATLAS  ", "coincidencias": ["Laptop Atlas"] },
+    { "criterio": "Audio", "coincidencias": ["Auriculares Brisa", "Altavoz Nube"] }
+  ],
+  "busquedaSinResultados": "impresora láser",
+  "idInexistente": "700000000000000000000099",
+  "cantidadesInvalidas": [0, 16]
+}

@@ -1,7 +1,7 @@
 class CatalogPage {
   constructor(page) {
     this.page = page;
-    this.message = page.locator("#catalog-message");
+    this.message = page.locator("#catalogo-estado");
     this.cartLink = page.getByRole("link", { name: "Carrito", exact: true });
   }
   card(name) {

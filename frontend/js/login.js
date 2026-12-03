@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         try {
-            const respuesta = await fetch('http://localhost:4000/api/auth/login', {
+            const respuesta = await fetch('/api/auth/login', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -33,13 +33,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-            localStorage.setItem('usuario', JSON.stringify(data.data));
+            await tienda.iniciarSesion(data.data);
             alert('Inicio de sesión correcto');
             window.location.href = 'catalogo.html';
 
         } catch (error) {
             console.error('Error al iniciar sesión:', error);
-            alert('No se pudo conectar con el servidor');
+            alert(error.status ? error.message : 'No se pudo conectar con el servidor');
         }
     });
 });

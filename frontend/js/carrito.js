@@ -1,79 +1,74 @@
-document.addEventListener("DOMContentLoaded", async () => {
-  const tbody = document.getElementById("cart-tbody"),
-    message = document.getElementById("cart-message"),
-    user = Store.user();
-  if (!user) {
-    tbody.innerHTML =
-      '<tr><td colspan="4">Debes <a href="Login.html">iniciar sesión</a> para ver tu carrito.</td></tr>';
-    return;
-  }
-  const id = user.id || user._id;
-  let busy = false;
-  async function load() {
-    const cart = await Store.cart(id);
-    Store.sync(cart);
-    const items = cart?.products || [];
-    tbody.innerHTML =
-      items
-        .map(
-          ({ product: p, quantity: q }) =>
-            `<tr data-product="${p._id}"><td><span>${Store.escape(p.name)}</span> <button type="button" data-remove="${p._id}">Eliminar</button></td><td><input aria-label="Cantidad de ${Store.escape(p.name)}" type="number" min="1" step="1" value="${q}" data-quantity="${p._id}"></td><td>$${Number(p.price).toFixed(2)}</td><td data-subtotal>$${(p.price * q).toFixed(2)}</td></tr>`,
-        )
-        .join("") || '<tr><td colspan="4">Tu carrito está vacío.</td></tr>';
-    document.getElementById("cart-count").textContent =
-      `${items.length} artículo${items.length === 1 ? "" : "s"}`;
-    document.getElementById("cart-total").textContent =
-      "$" +
-      items.reduce((s, i) => s + i.product.price * i.quantity, 0).toFixed(2);
-    document.getElementById("cart-summary").innerHTML = items
-      .map(
-        (i) =>
-          `<li class="list-group-item">${Store.escape(i.product.name)}: $${(i.product.price * i.quantity).toFixed(2)}</li>`,
-      )
-      .join("");
-    const checkout = document.getElementById("checkout-btn");
-    checkout.classList.toggle("disabled", !items.length);
-    checkout.setAttribute("aria-disabled", String(!items.length));
-  }
-  async function mutate(route, options) {
-    if (busy) return;
-    busy = true;
-    try {
-      await Store.request(route, options);
-      await load();
-      message.textContent = "Carrito actualizado correctamente";
-    } catch (e) {
-      message.textContent = e.message;
-    } finally {
-      busy = false;
+document.addEventListener('DOMContentLoaded', () => {
+    const { usuario, leerCarrito, cambiarCantidad, quitarDelCarrito, precio, total, crearElemento } = tienda;
+    const tabla = document.getElementById('carrito-productos');
+    const filas = document.getElementById('cart-tbody');
+    const estado = document.getElementById('carrito-estado');
+    const checkout = document.getElementById('checkout-btn');
+
+    async function mostrar(mensaje = '') {
+        const productos = await leerCarrito();
+        tabla.hidden = checkout.hidden = productos.length === 0;
+        checkout.setAttribute('aria-disabled', String(checkout.hidden));
+        estado.textContent = productos.length ? mensaje : 'Tu carrito está vacío';
+        document.getElementById('cart-total').textContent = precio(total(productos));
+
+        filas.replaceChildren(...productos.map(producto => {
+            const fila = document.createElement('tr');
+            const acciones = document.createElement('td');
+            const quitar = crearElemento('button', 'Eliminar', 'btn btn-outline-danger btn-sm');
+            quitar.type = 'button';
+            quitar.setAttribute('aria-label', 'Eliminar ' + producto.name);
+            quitar.addEventListener('click', async () => {
+                quitar.disabled = true;
+                try {
+                    await quitarDelCarrito(producto.id);
+                    await mostrar('Producto eliminado del carrito');
+                } catch (error) {
+                    estado.textContent = error.message;
+                    quitar.disabled = false;
+                }
+            });
+            acciones.append(quitar);
+            const cantidad = crearElemento('td', '');
+            if (usuario()) {
+                const campo = crearElemento('input', '', 'form-control form-control-sm');
+                campo.type = 'number';
+                campo.min = '1';
+                campo.step = '1';
+                campo.value = String(producto.quantity);
+                campo.setAttribute('aria-label', 'Cantidad de ' + producto.name);
+                campo.addEventListener('change', async () => {
+                    const valor = campo.valueAsNumber;
+                    if (!Number.isInteger(valor) || valor < 1) {
+                        campo.value = String(producto.quantity);
+                        estado.textContent = 'La cantidad debe ser un número entero mayor o igual a 1';
+                        return;
+                    }
+                    campo.disabled = true;
+                    try {
+                        await cambiarCantidad(producto.id, valor);
+                        await mostrar('Carrito actualizado correctamente');
+                    } catch (error) {
+                        estado.textContent = error.message;
+                        campo.value = String(producto.quantity);
+                        campo.disabled = false;
+                    }
+                });
+                cantidad.append(campo);
+            } else {
+                cantidad.textContent = String(producto.quantity);
+            }
+            const subtotal = crearElemento('td', precio(total([producto])));
+            subtotal.setAttribute('data-subtotal', '');
+            fila.append(
+                crearElemento('td', producto.name),
+                cantidad,
+                subtotal,
+                acciones
+            );
+            return fila;
+        }));
     }
-  }
-  tbody.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-remove]");
-    if (b) mutate(`/cart/${id}/item/${b.dataset.remove}`, { method: "DELETE" });
-  });
-  tbody.addEventListener("change", async (e) => {
-    const input = e.target.closest("[data-quantity]");
-    if (!input) return;
-    const quantity = Number(input.value);
-    if (!Number.isInteger(quantity) || quantity < 1) {
-      message.textContent =
-        "La cantidad debe ser un número entero mayor o igual a 1";
-      try {
-        await load();
-      } catch (e) {
-        message.textContent = e.message;
-      }
-      return;
-    }
-    await mutate(`/cart/${id}/item/${input.dataset.quantity}`, {
-      method: "PUT",
-      body: JSON.stringify({ quantity }),
-    });
-  });
-  try {
-    await load();
-  } catch (e) {
-    message.textContent = e.message;
-  }
+
+    mostrar().catch(error => { estado.textContent = error.message; });
 });
