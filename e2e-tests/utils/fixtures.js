@@ -1,10 +1,12 @@
 const { test: base, expect } = require("@playwright/test"),
   { randomUUID } = require("node:crypto");
 const data = require("../data/cart.json"),
+  { conCobertura } = require("../../e2e/support/cobertura"),
   { LoginPage } = require("../pages/LoginPage"),
   { CatalogPage } = require("../pages/CatalogPage"),
   { CartPage } = require("../pages/CartPage");
 const test = base.extend({
+  page: async ({ page }, use) => conCobertura(page, use),
   scenario: async ({ request, page }, use) => {
     const suffix = randomUUID();
     async function create(url, body) {

@@ -1,0 +1,24 @@
+
+> vt-solutions-e2e@1.0.0 test
+> playwright test
+
+
+Running 15 tests using 2 workers
+
+  ok  2 [chromium] › tests\catalogo.spec.js:8:5 › Muestra el detalle de Laptop Atlas (449ms)
+  ok  1 [chromium] › tests\carrito.spec.js:9:5 › Rechaza agregar 0 unidades (610ms)
+  ok  3 [chromium] › tests\catalogo.spec.js:8:5 › Muestra el detalle de Auriculares Brisa (378ms)
+  ok  4 [chromium] › tests\carrito.spec.js:9:5 › Rechaza agregar 16 unidades (618ms)
+  ok  5 [chromium] › tests\catalogo.spec.js:8:5 › Muestra el detalle de Altavoz Nube (403ms)
+  ok  7 [chromium] › tests\catalogo.spec.js:24:5 › Filtra el catálogo por ATLAS (304ms)
+  ok  6 [chromium] › tests\carrito.spec.js:28:1 › Conserva el producto y total del carrito después de recargar (446ms)
+  ok  8 [chromium] › tests\catalogo.spec.js:24:5 › Filtra el catálogo por Audio (286ms)
+  ok  9 [chromium] › tests\carrito.spec.js:43:1 › Acumula unidades del mismo producto en una fila (432ms)
+  ok 10 [chromium] › tests\catalogo.spec.js:36:1 › Muestra un mensaje al buscar sin resultados (271ms)
+  ok 12 [chromium] › tests\catalogo.spec.js:45:1 › Un producto inexistente no tiene opción de compra (191ms)
+  ok 11 [chromium] › tests\carrito.spec.js:57:1 › Eliminar un producto conserva el otro y actualiza el total (560ms)
+  ok 13 [chromium] › tests\checkout.spec.js:13:1 › El visitante llega al checkout y recibe la indicación de iniciar sesión (486ms)
+  ok 14 [chromium] › tests\checkout.spec.js:28:1 › El usuario autenticado no puede confirmar un carrito vacío (375ms)
+  ok 15 [chromium] › tests\checkout.spec.js:39:1 › Registra al comprador, confirma el pedido, persiste la orden y vacía el carrito (1.9s)
+
+  15 passed (8.1s)

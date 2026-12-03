@@ -1,9 +1,11 @@
+const { registrarCobertura } = require("../../e2e/support/cobertura");
+
 class CartPage {
   constructor(page) {
     this.page = page;
     this.total = page.locator("#cart-total");
-    this.message = page.locator("#cart-message");
-    this.empty = page.getByText("Tu carrito está vacío.", { exact: true });
+    this.message = page.locator("#carrito-estado");
+    this.empty = page.getByText("Tu carrito está vacío", { exact: true });
     this.checkout = page.locator("#checkout-btn");
   }
   row(name) {
@@ -25,6 +27,7 @@ class CartPage {
     await this.row(name).getByRole("button", { name: "Eliminar" }).click();
   }
   async reload() {
+    await registrarCobertura(this.page);
     await this.page.reload();
   }
 }

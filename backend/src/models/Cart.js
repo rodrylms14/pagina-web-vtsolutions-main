@@ -5,6 +5,8 @@ const cartSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User'
   },
+  checkoutStarted: Boolean,
+  transferId: String,
   products: [
     {
       product: {
@@ -17,6 +19,6 @@ const cartSchema = new mongoose.Schema({
       }
     }
   ]
-});
+}, { optimisticConcurrency: true });
 
 module.exports = mongoose.model('Cart', cartSchema);

@@ -8,9 +8,6 @@ const root = path.resolve(__dirname, "../..");
 const mongoose = require(
   require.resolve("mongoose", { paths: [path.join(root, "backend")] }),
 );
-const express = require(
-  require.resolve("express", { paths: [path.join(root, "backend")] }),
-);
 const dbName = "vt_e2e_test_" + randomUUID().replaceAll("-", "");
 const record = {
   startedAt: new Date().toISOString(),
@@ -19,19 +16,24 @@ const record = {
 };
 let mongo, server;
 async function main() {
-  mongo = await MongoMemoryServer.create({
-    binary: {
-      version: "8.0.16",
-      ...(process.env.MONGOMS_SYSTEM_BINARY
-        ? { systemBinary: process.env.MONGOMS_SYSTEM_BINARY }
-        : {}),
-    },
-    instance: { ip: "127.0.0.1", dbName },
-  });
-  await mongoose.connect(mongo.getUri(), { dbName });
+  const mongoEndpoint = process.env.TEST_MONGODB_SERVER;
+  if (mongoEndpoint && !/^mongodb:\/\/(127\.0\.0\.1|localhost):\d+$/.test(mongoEndpoint)) {
+    throw Error("TEST_MONGODB_SERVER debe apuntar a un MongoDB de pruebas local");
+  }
+  if (!mongoEndpoint) {
+    mongo = await MongoMemoryServer.create({
+      binary: {
+        version: "8.0.16",
+        ...(process.env.MONGOMS_SYSTEM_BINARY
+          ? { systemBinary: process.env.MONGOMS_SYSTEM_BINARY }
+          : {}),
+      },
+      instance: { ip: "127.0.0.1", dbName },
+    });
+  }
+  await mongoose.connect(mongoEndpoint || mongo.getUri(), { dbName, serverSelectionTimeoutMS: 5000 });
   await require("../../backend/src/models/User").init();
   const app = require("../../backend/src/app");
-  app.use(express.static(path.join(root, "frontend")));
   server = app.listen(4000, "127.0.0.1");
   await once(server, "listening");
   console.log(

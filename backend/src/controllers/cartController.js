@@ -5,7 +5,7 @@ const mongoose = require('mongoose');
 
 const createCart = async (req, res) => {
   try {
-    const { user, products } = req.body;
+    const { user, products, transferId } = req.body;
 
     if (!user || !products || !Array.isArray(products) || products.length === 0) {
       return res.status(400).json({
@@ -48,8 +48,18 @@ const createCart = async (req, res) => {
       }
     }
 
-    const newCart = new Cart({ user, products });
-    const savedCart = await newCart.save();
+    const transfer = typeof transferId === 'string' && /^[a-f0-9]{24}$/.test(transferId)
+      ? { _id: transferId, transferId } : {};
+    const newCart = new Cart({ user, products, ...transfer });
+    let savedCart;
+    try {
+      savedCart = await newCart.save();
+    } catch (error) {
+      if (!transfer._id || error.code !== 11000) throw error;
+      const transferredCart = await Cart.findOne({ _id: transfer._id, user, transferId });
+      if (!transferredCart) throw error;
+      return res.status(200).json({ ok: true, data: transferredCart });
+    }
 
     return res.status(201).json({
       ok: true,
@@ -105,7 +115,7 @@ const getCartByUserId = async (req, res) => {
 const updateCart = async (req, res) => {
   try {
     const { id } = req.params;
-    const { products } = req.body;
+    const { products, transferId, version } = req.body;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({
@@ -129,6 +139,12 @@ const updateCart = async (req, res) => {
         message: 'Carrito no encontrado'
       });
     }
+    if (typeof transferId === 'string' && cart.transferId === transferId) {
+      return res.status(200).json({ ok: true, data: cart });
+    }
+    if (cart.checkoutStarted || (version != null && version !== cart.__v)) {
+      return res.status(409).json({ ok: false, message: 'El carrito cambió. Recargá e intentá de nuevo' });
+    }
 
     for (const item of products) {
       if (!item.product || !mongoose.Types.ObjectId.isValid(item.product)) {
@@ -149,6 +165,7 @@ const updateCart = async (req, res) => {
     }
 
     cart.products = products;
+    if (typeof transferId === 'string') cart.transferId = transferId;
 
     const updatedCart = await cart.save();
 
@@ -178,7 +195,7 @@ const deleteCart = async (req, res) => {
       });
     }
 
-    const deletedCart = await Cart.findByIdAndDelete(id);
+    const deletedCart = await Cart.findOneAndDelete({ _id: id, checkoutStarted: { $ne: true } });
 
     if (!deletedCart) {
       return res.status(404).json({
@@ -234,6 +251,9 @@ const updateItemQuantity = async (req, res) => {
       });
     }
 
+    if (cart.checkoutStarted) {
+      return res.status(409).json({ ok: false, message: 'Hay un pedido pendiente de confirmar' });
+    }
     const item = cart.products.find(
       item => item.product.toString() === productId
     );
@@ -288,6 +308,9 @@ const removeItemFromCart = async (req, res) => {
       });
     }
 
+    if (cart.checkoutStarted) {
+      return res.status(409).json({ ok: false, message: 'Hay un pedido pendiente de confirmar' });
+    }
     const productExists = cart.products.some(
       item => item.product.toString() === productId
     );

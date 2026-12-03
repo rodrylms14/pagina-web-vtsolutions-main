@@ -1,7 +1,9 @@
+const { registrarCobertura } = require("../../e2e/support/cobertura");
+
 class CatalogPage {
   constructor(page) {
     this.page = page;
-    this.message = page.locator("#catalog-message");
+    this.message = page.locator("#catalogo-estado");
     this.cartLink = page.getByRole("link", { name: "Carrito", exact: true });
   }
   card(name) {
@@ -15,6 +17,7 @@ class CatalogPage {
       .click();
   }
   async openCart() {
+    await registrarCobertura(this.page);
     await this.cartLink.click();
     await this.page.waitForURL("**/carrito.html");
   }

@@ -1,5 +1,7 @@
 # Proyecto 2 — Persona 3: carrito E2E
 
+Para la entrega integrada y los comandos de ambas suites, consultar la [guía GUI E2E](../docs/gui-e2e/README.md). Este archivo también conserva la descripción y las evidencias del aporte original.
+
 Se agregan cinco casos E2E con Playwright Test, Chromium, JavaScript, POM y datos externos. Son el aporte de P3: el equipo debe completar al menos 15 casos. Las pruebas de API anteriores se conservan.
 
 ## Instalación y ejecución en PowerShell

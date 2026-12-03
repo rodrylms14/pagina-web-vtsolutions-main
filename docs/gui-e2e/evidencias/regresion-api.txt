@@ -1,0 +1,9 @@
+Inicio 2026-12-02T04:36:07.701Z; revisión 2081248dc701c6c29a2fe8475af3d8d3d3a62842; API local 4001.
+
+Test Suites: 4 passed, 4 total
+Tests:       30 passed, 30 total
+Snapshots:   0 total
+Time:        1.24 s, estimated 12 s
+Ran all test suites.
+Test results written to: evidencias\entrega30\gui-regresion.json
+Limpieza comprobada: base temporal eliminada.
