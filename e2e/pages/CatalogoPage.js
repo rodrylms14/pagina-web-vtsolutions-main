@@ -1,3 +1,5 @@
+const { registrarCobertura } = require('../support/cobertura');
+
 class CatalogoPage {
     constructor(page) {
         this.page = page;
@@ -17,6 +19,7 @@ class CatalogoPage {
     }
 
     async verDetalle(producto) {
+        await registrarCobertura(this.page);
         await this.page.getByRole('link', { name: 'Ver detalle de ' + producto, exact: true }).click();
     }
 }

@@ -1,5 +1,6 @@
 const { randomUUID } = require('node:crypto');
 const { test: base, expect } = require('@playwright/test');
+const { conCobertura } = require('./cobertura');
 
 const test = base.extend({
     page: async ({ page }, use) => {
@@ -17,7 +18,7 @@ const test = base.extend({
                 headers: { 'access-control-allow-origin': '*' }
             });
         });
-        await use(page);
+        await conCobertura(page, use, true);
     },
     comprador: async ({ request }, use) => {
         const credenciales = {

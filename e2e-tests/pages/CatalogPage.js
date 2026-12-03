@@ -1,3 +1,5 @@
+const { registrarCobertura } = require("../../e2e/support/cobertura");
+
 class CatalogPage {
   constructor(page) {
     this.page = page;
@@ -15,6 +17,7 @@ class CatalogPage {
       .click();
   }
   async openCart() {
+    await registrarCobertura(this.page);
     await this.cartLink.click();
     await this.page.waitForURL("**/carrito.html");
   }

@@ -1,3 +1,5 @@
+const { registrarCobertura } = require('../support/cobertura');
+
 class RegistroPage {
     constructor(page) {
         this.page = page;
@@ -9,6 +11,7 @@ class RegistroPage {
     }
 
     async abrirDesdeLogin() {
+        await registrarCobertura(this.page);
         await this.page.goto('/Login.html');
         await this.page.getByRole('link', { name: 'Regístrate' }).click();
     }

@@ -56,6 +56,8 @@ jobs:
           cache-dependency-path: |
             backend/package-lock.json
             api-tests/package-lock.json
+            e2e/package-lock.json
+            e2e-tests/package-lock.json
 
       - name: Instalar dependencias del backend
         working-directory: ./backend
@@ -65,9 +67,16 @@ jobs:
         working-directory: ./api-tests
         run: npm ci
 
+      - name: Preparar Playwright para la cobertura del frontend
+        run: |
+          npm ci --prefix e2e
+          npm ci --prefix e2e-tests
+          npm --prefix e2e exec -- playwright install --with-deps chromium
+          npm --prefix e2e-tests exec -- playwright install chromium
+
       - name: Confirmar preparación del entorno
         run: echo "Entorno de VT Solutions preparado correctamente"
-      - name: Ejecutar pruebas API y generar cobertura del backend
+      - name: Ejecutar pruebas API y GUI y generar cobertura
         env:
           TEST_MONGODB_SERVER: mongodb://127.0.0.1:27017
           API_BASE_URL: http://127.0.0.1:4001
@@ -76,10 +85,7 @@ jobs:
           if [ "${{ inputs.fallo_controlado }}" = "true" ]; then
             args+=(--fallo-controlado)
           fi
-          npx --yes --package=c8@12.0.0 c8 \
-            --all --src=backend/src --include='backend/src/**/*.js' \
-            --reporter=text --reporter=lcov --reports-dir=coverage \
-            node api-tests/scripts/run-entrega.js "${args[@]}"
+          npm --prefix api-tests run cobertura -- "${args[@]}"
           test -s coverage/lcov.info
 
       - name: Instalar SonarScanner CLI

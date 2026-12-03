@@ -1,3 +1,5 @@
+const { registrarCobertura } = require('../support/cobertura');
+
 class DetallePage {
     constructor(page) {
         this.page = page;
@@ -20,6 +22,7 @@ class DetallePage {
     }
 
     async irAlCarrito() {
+        await registrarCobertura(this.page);
         await this.page.getByRole('link', { name: 'Carrito', exact: true }).click();
     }
 }

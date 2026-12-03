@@ -1,6 +1,6 @@
 # Persona 2 · Automatización funcional GUI E2E
 
-Suite de navegador para VT Solutions. Los 15 escenarios cubren catálogo, detalle, carrito y compra. El recorrido completo incluye registro, inicio de sesión, conservación del carrito de visitante, confirmación y comprobación de la orden en MongoDB.
+Suite de navegador para VT Solutions. Los 15 escenarios base cubren catálogo, detalle, carrito y compra. Se agregan dos regresiones para verificar el traslado a un carrito existente y el manejo de cambios de cantidad antes de confirmar. El recorrido completo incluye registro, inicio de sesión, conservación del carrito de visitante, confirmación y comprobación de la orden en MongoDB.
 
 ## Ejecutar
 

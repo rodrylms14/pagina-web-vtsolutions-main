@@ -36,6 +36,53 @@ test('El usuario autenticado no puede confirmar un carrito vacío', async ({ pag
     await expect(checkout.confirmar).toBeHidden();
 });
 
+test('Al iniciar sesión se suman las unidades del visitante al carrito existente', async ({ page, request, comprador }) => {
+    const creado = await request.post('/api/cart', {
+        data: { user: comprador.id, products: [{ product: auriculares._id, quantity: 1 }] }
+    });
+    expect(creado.status()).toBe(201);
+
+    const detalle = new DetallePage(page);
+    await detalle.abrir(auriculares._id);
+    await detalle.agregarUnidades(2);
+    await expect(detalle.estado).toHaveText('Producto agregado al carrito');
+    expect(await new LoginPage(page).iniciarSesion(comprador)).toBe('Inicio de sesión correcto');
+    await expect(page).toHaveURL(/\/catalogo\.html$/);
+
+    await page.getByRole('link', { name: 'Carrito', exact: true }).click();
+    const carrito = new CarritoPage(page);
+    await expect(carrito.fila(auriculares.name).getByRole('spinbutton')).toHaveValue('3');
+    await expect(carrito.total).toHaveText('$119.85');
+    const guardado = await request.get('/api/cart/' + comprador.id);
+    expect(guardado.status()).toBe(200);
+    expect((await guardado.json()).data.products[0].quantity).toBe(3);
+});
+
+test('Un cambio en otra pestaña exige revisar el total antes de confirmar', async ({ page, request, comprador }) => {
+    const creado = await request.post('/api/cart', {
+        data: { user: comprador.id, products: [{ product: auriculares._id, quantity: 1 }] }
+    });
+    expect(creado.status()).toBe(201);
+
+    expect(await new LoginPage(page).iniciarSesion(comprador)).toBe('Inicio de sesión correcto');
+    await expect(page).toHaveURL(/\/catalogo\.html$/);
+    const checkout = new CheckoutPage(page);
+    await checkout.abrir();
+    await expect(checkout.total).toHaveText('$39.95');
+
+    const actualizado = await request.put(`/api/cart/${comprador.id}/item/${auriculares._id}`, { data: { quantity: 2 } });
+    expect(actualizado.status()).toBe(200);
+    await checkout.confirmar.click();
+    await expect(checkout.estado).toHaveText('El carrito cambió. Recargá la página para revisar el nuevo total');
+    const sinPedido = await request.get('/api/orders/' + comprador.id);
+    expect(sinPedido.status()).toBe(404);
+
+    await page.reload();
+    await expect(checkout.total).toHaveText('$79.90');
+    await checkout.confirmar.click();
+    await expect(checkout.estado).toHaveText('Pedido registrado correctamente');
+});
+
 test('Registra al comprador, confirma el pedido, persiste la orden y vacía el carrito', async ({ page, request }, testInfo) => {
     const comprador = { name: 'Comprador E2E', email: randomUUID() + '@demo.test', password: 'SoloPrueba123' };
     const registro = new RegistroPage(page);

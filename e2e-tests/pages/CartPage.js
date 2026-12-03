@@ -1,3 +1,5 @@
+const { registrarCobertura } = require("../../e2e/support/cobertura");
+
 class CartPage {
   constructor(page) {
     this.page = page;
@@ -25,6 +27,7 @@ class CartPage {
     await this.row(name).getByRole("button", { name: "Eliminar" }).click();
   }
   async reload() {
+    await registrarCobertura(this.page);
     await this.page.reload();
   }
 }

@@ -1,3 +1,5 @@
+const { registrarCobertura } = require('../support/cobertura');
+
 class LoginPage {
     constructor(page) {
         this.page = page;
@@ -7,6 +9,7 @@ class LoginPage {
     }
 
     async iniciarSesion({ email, password }) {
+        await registrarCobertura(this.page);
         await this.page.goto('/Login.html');
         await this.correo.fill(email);
         await this.clave.fill(password);
